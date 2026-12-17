@@ -1,0 +1,66 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NOAH INTELLIGENCE Ω</title>
+<style>
+:root{--bg:#070b14;--card:#0e1626;--line:#1d2b45;--tx:#e8eef8;--mut:#8fa3bf;--acc:#5eead4;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#123,transparent),var(--bg);color:var(--tx);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+header{padding:22px 16px 10px;max-width:1100px;margin:auto}h1{font-size:26px;margin:0;letter-spacing:.04em}
+h1 span{color:var(--acc)}.sub{color:var(--mut);font-size:13px;margin-top:6px;line-height:1.6}
+.bar{position:sticky;top:0;background:rgba(7,11,20,.92);backdrop-filter:blur(8px);padding:10px 16px;z-index:5;border-bottom:1px solid var(--line)}
+.bar .in{max-width:1100px;margin:auto;display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:160px;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:11px 12px;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;max-width:1100px;margin:10px auto 0}
+button.chip{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:8px 12px;font-size:12px;min-height:36px}
+button.chip.on{color:#04211b;background:var(--acc);border-color:var(--acc);font-weight:700}
+main{max-width:1100px;margin:auto;padding:14px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card.read{opacity:.55}.cat{font-size:11px;letter-spacing:.12em;color:var(--acc);font-weight:700}
+.lev{color:var(--gold)}.t{font-size:16px;font-weight:700;line-height:1.45}
+.s{color:var(--mut);font-size:13px;line-height:1.65}.syn{font-size:12.5px;line-height:1.6;border-left:3px solid var(--acc);padding-left:9px;color:#c7d6ea}
+.meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--mut);font-size:11.5px;margin-top:auto}
+.score{color:var(--gold);font-weight:700}
+.row{display:flex;gap:8px}.row a,.row button{flex:1;text-align:center;text-decoration:none;border-radius:9px;padding:10px;font-size:13px;min-height:42px}
+.row a{background:var(--acc);color:#04211b;font-weight:700}.row button{background:transparent;border:1px solid var(--line);color:var(--tx)}
+footer{max-width:1100px;margin:auto;padding:0 16px 34px;color:var(--mut);font-size:12px;line-height:1.7}
+@media(max-width:640px){.grid{grid-template-columns:1fr}h1{font-size:22px}}
+</style></head><body>
+<header><h1>NOAH <span>INTELLIGENCE Ω</span></h1>
+<div class="sub" id="head">世界の発見を、KIZUNAの能力・作品・収益へ変換する集合知エンジン。読み込み中…</div></header>
+<div class="bar"><div class="in"><input id="q" type="search" placeholder="検索（技術・作品・収益…）" aria-label="検索"></div>
+<div class="chips" id="chips"></div></div>
+<main><div class="grid" id="grid"></div><p id="empty" class="sub" hidden>該当なし</p></main>
+<footer id="foot"></footer>
+<script>
+const CATS=["ALL","TODAY'S LEVERAGE","LATEST UPDATE","WORLD SHOWCASE","OSS RADAR","EXPERIMENT LAB","MONEY RADAR","SYNERGY ENGINE","保存済み"];
+let D=null,cat="ALL";
+const store=k=>JSON.parse(localStorage.getItem("ni-"+k)||"[]");
+const setStore=(k,v)=>localStorage.setItem("ni-"+k,JSON.stringify(v));
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(){
+ const q=document.getElementById("q").value.toLowerCase(),read=store("read"),saved=store("saved");
+ let list=D.items.filter(i=>{
+   if(cat==="TODAY'S LEVERAGE"&&!i.leverage)return false;
+   if(cat==="SYNERGY ENGINE"&&!i.synergy.includes("×"))return false;
+   if(cat==="保存済み"&&!saved.includes(i.id))return false;
+   if(!["ALL","TODAY'S LEVERAGE","SYNERGY ENGINE","保存済み"].includes(cat)&&i.cat!==cat)return false;
+   return !q||(i.title+i.summary+i.synergy+i.source).toLowerCase().includes(q);});
+ document.getElementById("empty").hidden=list.length>0;
+ document.getElementById("grid").innerHTML=list.map(i=>`<article class="card ${read.includes(i.id)?"read":""}">
+  <div class="cat">${i.leverage?'<span class="lev">★ TODAY\'S LEVERAGE</span> · ':""}${esc(i.cat)}</div>
+  <div class="t">${esc(i.title)}</div><div class="s">${esc(i.summary)||"（説明なし）"}</div>
+  <div class="syn"><b>融合推論</b>：${esc(i.synergy)}</div>
+  <div class="meta"><span class="score">重要度 ${i.score}</span><span>${esc(i.source)}</span><span>${esc(i.date)}</span>${i.stars!=null?`<span>★ ${Number(i.stars).toLocaleString()}</span>`:""}${i.lang?`<span>${esc(i.lang)}</span>`:""}</div>
+  <div class="row"><a href="${esc(i.url)}" target="_blank" rel="noopener" data-read="${i.id}">原典を開く</a>
+  <button data-save="${i.id}">${saved.includes(i.id)?"保存済み ✓":"保存"}</button></div></article>`).join("");
+ document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{let s=store("saved");s=s.includes(b.dataset.save)?s.filter(x=>x!==b.dataset.save):[...s,b.dataset.save];setStore("saved",s);render();});
+ document.querySelectorAll("[data-read]").forEach(a=>a.onclick=()=>{let r=store("read");if(!r.includes(a.dataset.read))setStore("read",[...r,a.dataset.read]);});
+}
+document.getElementById("chips").innerHTML=CATS.map(c=>`<button class="chip ${c==="ALL"?"on":""}" data-c="${c}">${c}</button>`).join("");
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.c;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));render();});
+document.getElementById("q").oninput=render;
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;
+ document.getElementById("head").textContent=`実データ ${d.count}件 · 更新 ${d.generated_at.replace("T"," ")} · 重複排除済み`;
+ document.getElementById("foot").textContent="収集源："+d.sources.join(" / ")+"。"+d.note;
+ render();}).catch(e=>{document.getElementById("head").textContent="データ取得失敗："+e;});
+</script></body></html>
